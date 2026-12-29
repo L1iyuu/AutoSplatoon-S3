@@ -1,0 +1,27 @@
+# Arduino / build output
+build/
+build-*/
+*.elf
+*.map
+*.d
+*.o
+*.a
+*.ii
+*.s
+*.su
+
+# Python / tooling
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local logs and scratch files
+*.log
+tmp/
