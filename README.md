@@ -60,10 +60,10 @@ flowchart LR
 
 ## 快速开始
 
-### 1. 获取固件
+### 1. 获取固件 / 烧录工具
 
-- 从 [Releases](../../releases/latest) 下载 `AutoSplatoonS3-*.zip`，或直接使用仓库里的 `firmware/` 目录。
-- 最简单的刷写文件是 `firmware/AutoSplatoonS3.ino.merged.bin`（4 MB 合并镜像，从地址 `0x0` 写入）。
+- **省事方式**：从 [Releases](../../releases/latest) 下载 `AutoSplatoon-S3.exe`（一键烧录版，见下文）。
+- **手动方式**：从 Releases 下载 `AutoSplatoonS3-*.zip`，或直接使用仓库里的 `firmware/` 目录；最简单的刷写文件是 `firmware/AutoSplatoonS3.ino.merged.bin`（4 MB 合并镜像，从地址 `0x0` 写入）。
 
 ### 2. 刷写固件
 
@@ -79,6 +79,14 @@ python -m esptool --chip esp32s3 --port COM3 --baud 921600 write_flash -z 0x0 fi
 
 也可以使用 **Arduino IDE** 或 `arduino-cli` 编译上传，见[从源码构建](#从源码构建)。
 
+### 一键烧录版 AutoSplatoon-S3.exe（可选）
+
+- Release 里的 `AutoSplatoon-S3.exe` 是基于原版 AutoSplatoon v0.1.2 的单文件入口：界面与用法不变，内置 esptool 4.2.1 和本项目的 S3 固件。
+- 双击运行后会在 exe 同目录生成 `AutoSplatoon-S3-data\` 工作目录（首次约 70 MB）；在界面里点 **烧录** 会先 `erase_flash`，再 `write_flash 0x0` 写入 `AutoSplatoonS3.ino.merged.bin`。
+- 已验证通过该按钮完成“擦除成功，烧录中 → 烧录成功”，回读 Flash 内容与合并镜像一致。
+- 建议用 CH343 口烧录。如果通过原生 USB 口烧录，烧完后把原生 USB 线拔插一次（或按板子的 RST/EN）让芯片退出下载模式，再连接使用。
+- 启动器源码见仓库根目录 `launcher/Launcher.cs`。
+
 ### 3. 接好线并打开 Switch 设置
 
 按上面的[接线](#接线)接好两根线，并在 Switch 打开“Pro 手柄的有线连接”。
@@ -90,7 +98,7 @@ python -m esptool --chip esp32s3 --port COM3 --baud 921600 write_flash -z 0x0 fi
 3. 点 **连接**，状态显示 **已连接**。
 4. 按原版教程正常使用：上传 320×120 的 BMP → 开始。
 
-> ⚠️ **不要再点 AutoSplatoon 里的“烧录”按钮。** 它写入的是经典 ESP32 的 `PRO-UART0.bin`，会覆盖本固件，导致 S3 再次无法启动。需要重刷本固件时，使用本文档的 esptool / Arduino 方法。
+> ⚠️ **原版 AutoSplatoon.exe 的“烧录”按钮不要点**：它写入的是经典 ESP32 的 `PRO-UART0.bin`，会覆盖本固件，导致 S3 再次无法启动。只有本 Release 里的修改版 `AutoSplatoon-S3.exe` 的“烧录”按钮才是刷入本项目的 S3 固件。需要重刷时，也可以用本文档的 esptool / Arduino 方法。
 
 ## 已验证
 
@@ -181,6 +189,8 @@ AutoSplatoon-S3/
 │   ├── AutoSplatoonS3.ino.bin
 │   ├── boot_app0.bin
 │   └── SHA256SUMS.txt
+├── launcher/
+│   └── Launcher.cs            # 一键烧录版（自解压单文件）的启动器源码
 ├── tools/
 │   └── test_handshake.ps1     # 串口握手/按键自测脚本
 ├── .github/workflows/build.yml
