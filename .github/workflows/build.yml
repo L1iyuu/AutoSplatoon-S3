@@ -1,0 +1,47 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    name: Build ESP32-S3 firmware
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up arduino-cli
+        uses: arduino/setup-arduino-cli@v2.1.0
+
+      - name: Install Arduino-ESP32 3.3.5
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.5
+
+      - name: Compile AutoSplatoonS3
+        run: |
+          arduino-cli compile \
+            --fqbn "esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=default" \
+            --build-path build \
+            --warnings=default \
+            AutoSplatoonS3
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoSplatoonS3-firmware
+          path: |
+            build/AutoSplatoonS3.ino.merged.bin
+            build/AutoSplatoonS3.ino.bootloader.bin
+            build/AutoSplatoonS3.ino.partitions.bin
+            build/AutoSplatoonS3.ino.bin
+          if-no-files-found: error
